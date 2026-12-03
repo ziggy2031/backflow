@@ -76,8 +76,8 @@ input,select,textarea,button{font-size:16px;padding:10px}#form .bar{top:0}#mapbo
 <section id="fillPg" hidden><div class="bar"><button id="fBack">← Back</button><button id="fSave" class="p">Write to sheet</button></div>
 <div class="sec" style="max-width:900px"><h4>🔧 Fill in Connection Type</h4><p class="swn" style="margin:0 0 8px">Best guess from Device Use and Meter #. Fix any wrong ones with the dropdown (rows with no guess are first), then click Write to sheet. Only blank rows are filled – anything already set is kept.</p><div id="fSum" style="font-size:15px"></div></div>
 <table><thead><tr><th>Date</th><th>Address</th><th>Device use</th><th>Meter</th><th>Connection type</th></tr></thead><tbody id="fRows"></tbody></table></section>
-<section id="clients" hidden><div class="bar"><input id="cq" placeholder="Search clients…"><button id="cNew" class="p">+ New client</button><button id="cRef">Refresh</button><span id="cMsg" style="color:var(--mu);font-size:13px"></span></div>
-<table><thead><tr><th>Company</th><th>Contact</th><th>Phone</th><th>Email</th><th>Address</th><th>Rate</th><th></th></tr></thead><tbody id="cRows"></tbody></table></section>
+<section id="clients" hidden><div class="bar"><input id="cq" placeholder="Search customers…"><button id="cNew" class="p">+ New customer</button><button id="cRef">Refresh</button><span id="cMsg" style="color:var(--mu);font-size:13px"></span></div>
+<table><thead><tr><th>Customer</th><th>Contact</th><th>Phone</th><th>Email</th><th>Address</th><th>Rate</th><th></th></tr></thead><tbody id="cRows"></tbody></table></section>
 <section id="cform" hidden><div class="bar"><button id="cBack">← Back</button><button id="cSave" class="p">Save</button><button id="cDel" class="d">Delete</button></div>
 <div class="sec"><h4>👥 Client</h4><div class="g" id="cGrid"></div></div></section>
 <section id="due" hidden><div class="bar"><label>Show devices due within <select id="dueWin" style="width:auto;display:inline-block"><option value="30">30 days</option><option value="60" selected>60 days</option><option value="90">90 days</option><option value="120">120 days</option></select></label><label><input type="checkbox" id="dueOld" style="width:auto"> include long overdue (&gt;6 months)</label><span id="dueMsg" style="color:var(--mu);font-size:13px"></span></div>
@@ -148,7 +148,7 @@ async function pendUI(){const Q=await qAll().catch(()=>[]),b=$('#bPend');b.hidde
 async function overlay(){const Q=await qAll().catch(()=>[]);Q.forEach(it=>{const arr=it.k=='a'?arecs:recs,rec={row:it.row>0?it.row:-it.id,v:it.v,pending:1};const i=arr.findIndex(r=>r.row==rec.row);i<0?arr.push(rec):arr[i]=rec});pendUI()}
 function cacheSave(){try{localStorage.setItem('bf_cache',JSON.stringify({recs,gauge,t:Date.now()}))}catch(e){}}
 async function loadCache(e){try{const c=JSON.parse(localStorage.getItem('bf_cache')||'null');if(!c)return false;recs=c.recs||[];gauge=c.gauge||{};
- try{cl=JSON.parse(localStorage.getItem('bf_cl')||'[]');drawCl()}catch(x){}
+ try{cl=JSON.parse(localStorage.getItem('bf_cl2')||'[]');drawCl()}catch(x){}
  try{arecs=JSON.parse(localStorage.getItem('bf_acache')||'[]')}catch(x){arecs=[]}
  const brands=[...new Set(recs.map(r=>r.v.Brand).filter(Boolean))].sort();$('#dl-b').innerHTML=brands.map(b=>`<option>${esc(b)}`).join('');
  await overlay();draw();drawA();say((e&&!isNet(e)?'Not signed in':'Offline')+' – saved copy from '+new Date(c.t).toLocaleString('en-AU',{dateStyle:'short',timeStyle:'short'}));return true}catch(x){return false}}
@@ -301,24 +301,29 @@ function report(){repFrom='list';const v0={};H.forEach(k=>v0[k]=k=='Image'?(cur.
  <img class="ph" data-p="${e(v.Image)}" style="display:none"></div>`}).join('');
  document.querySelectorAll('#rep .ph').forEach(i=>i.dataset.p&&photo(i.dataset.p,i));show('report')}
 // ---- clients
-const CH=['Company Name','Name','Phone','Email','Address','rate'];let cl=[],ccur=null;
+const CH=['CustomerID','Name','Type','FirstName','LastName','Email','Mobile','Phone','Street','Suburb','State','Postcode','PostalAddress','Rate','PaymentTerms','XeroAccountNo','Flags','Notes'];let cl=[],ccur=null;
+const CT='Customers',CR=`${CT}!A1:R`,CLBL={CustomerID:'Customer ID',Name:'Customer / company name',FirstName:'Contact first name',LastName:'Contact last name',PostalAddress:'Postal / billing address',PaymentTerms:'Payment terms',XeroAccountNo:'Xero account no.'};
+const cAddr=v=>[v.Street,[v.Suburb,v.State,v.Postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+const cPh=v=>okPh(v.Mobile)||okPh(v.Phone),cWho=v=>[v.FirstName,v.LastName].filter(Boolean).join(' ');
 const okPh=v=>v&&!/^(0+|na|lookup)$/i.test(v.trim())?v.trim():'',okEm=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((v||'').trim())?v.trim():'';
 const gmail=to=>`https://mail.google.com/mail/?authuser=${encodeURIComponent(CFG.email)}&view=cm&fs=1&to=${encodeURIComponent(to)}`;
-async function loadClients(){$('#cMsg').textContent='Loading…';const d=await api(`${S}${CFG.clients}/values/Sheet1!A1:F`);
- cl=(d.values||[]).slice(1).map((r,i)=>({row:i+2,v:Object.fromEntries(CH.map((h,j)=>[h,r[j]??'']))})).filter(r=>r.v['Company Name']||r.v.Name);try{localStorage.setItem('bf_cl',JSON.stringify(cl))}catch(e){}drawCl()}
+async function loadClients(){$('#cMsg').textContent='Loading…';const d=await api(`${S}${CFG.clients}/values/${CR}`);
+ cl=(d.values||[]).slice(1).map((r,i)=>({row:i+2,v:Object.fromEntries(CH.map((h,j)=>[h,r[j]??'']))})).filter(r=>r.v.Name);try{localStorage.setItem('bf_cl2',JSON.stringify(cl))}catch(e){}drawCl()}
 function drawCl(){const q=$('#cq').value.toLowerCase();
- const L=cl.filter(r=>!q||Object.values(r.v).join(' ').toLowerCase().includes(q)).sort((a,b)=>a.v['Company Name'].toLowerCase().localeCompare(b.v['Company Name'].toLowerCase()));
- $('#cMsg').textContent=L.length+' clients';
- $('#cRows').innerHTML=L.map(r=>{const v=r.v,p=okPh(v.Phone),m=okEm(v.Email);
-  return `<tr data-c="${r.row}"><td><b>${esc(v['Company Name'])}</b><td>${esc(v.Name)}<td>${p?`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`:''}<td>${m?`<a target="_blank" rel="noopener" href="${gmail(m)}">${esc(m)}</a>`:''}<td>${esc(v.Address)}<td>${esc(v.rate)}<td style="white-space:nowrap"><button data-test="${r.row}">+ Test</button>`}).join('')}
-function buildC(){$('#cGrid').innerHTML=CH.map(h=>`<div class="${h=='Address'?'w2':''}"><label>${h=='rate'?'Rate':h=='Name'?'Contact name':h}</label><input data-cf="${h}"></div>`).join('')}
+ const L=cl.filter(r=>!q||Object.values(r.v).join(' ').toLowerCase().includes(q)).sort((a,b)=>a.v.Name.toLowerCase().localeCompare(b.v.Name.toLowerCase()));
+ $('#cMsg').textContent=L.length+' customers';
+ $('#cRows').innerHTML=L.map(r=>{const v=r.v,p=cPh(v),m=okEm(v.Email);
+  return `<tr data-c="${r.row}"><td><b>${esc(v.Name)}</b>${v.Type&&v.Type!='Residential'?` <span style="color:var(--mu);font-size:12px">${esc(v.Type)}</span>`:''}<td>${esc(cWho(v))}<td>${p?`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`:''}<td>${m?`<a target="_blank" rel="noopener" href="${gmail(m)}">${esc(m)}</a>`:''}<td>${esc(cAddr(v))}<td>${esc(v.Rate)}<td style="white-space:nowrap"><button data-test="${r.row}">+ Test</button>`}).join('')}
+function buildC(){$('#cGrid').innerHTML=CH.map(h=>`<div class="${['Name','Street','PostalAddress','Flags','Notes'].includes(h)?'w2':''}"><label>${CLBL[h]||h}</label><input data-cf="${h}"${h=='CustomerID'?' readonly':''}${h=='Type'?' list="dl-ct"':''}></div>`).join('')+'<datalist id="dl-ct"><option>Residential<option>Business<option>Agent<option>Strata<option>Trade</datalist>'}
 function openC(rec){ccur=rec||{row:0,v:{}};CH.forEach(h=>$(`[data-cf="${h}"]`).value=ccur.v[h]||'');$('#cDel').hidden=!ccur.row;show('cform');scrollTo(0,0)}
-async function saveC(){try{const v={};CH.forEach(h=>v[h]=$(`[data-cf="${h}"]`).value.trim());if(!v['Company Name'])throw Error('Company Name is required');const row=[CH.map(h=>v[h])];
- if(ccur.row){await api(`${S}${CFG.clients}/values/Sheet1!A${ccur.row}:F${ccur.row}?valueInputOption=USER_ENTERED`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row})});ccur.v=v}
- else{const r=await api(`${S}${CFG.clients}/values/Sheet1!A1:F:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row})});ccur={row:+r.updates.updatedRange.match(/(\d+):/)[1],v}}
- const i=cl.findIndex(r=>r.row==ccur.row);i<0?cl.push(ccur):cl[i]=ccur;toast('Saved ✔ '+v['Company Name']);drawCl();show('clients')}catch(e){alert('Save failed: '+e.message)}}
-async function delC(){if(!ccur.row||!confirm('Delete '+ccur.v['Company Name']+' from the clients sheet?'))return;try{
- const m=await api(`${S}${CFG.clients}?fields=sheets.properties(sheetId,title)`);const sh=m.sheets.find(x=>x.properties.title=='Sheet1')||m.sheets[0];
+async function saveC(){try{const v={};CH.forEach(h=>v[h]=$(`[data-cf="${h}"]`).value.trim());if(!v.Name)throw Error('Customer name is required');
+ if(!v.CustomerID){const n=Math.max(0,...cl.map(r=>+(r.v.CustomerID||'').replace(/\D/g,'')||0))+1;v.CustomerID='C'+String(n).padStart(4,'0')}
+ const row=[CH.map(h=>v[h])];
+ if(ccur.row){await api(`${S}${CFG.clients}/values/${CT}!A${ccur.row}:R${ccur.row}?valueInputOption=USER_ENTERED`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row})});ccur.v=v}
+ else{const r=await api(`${S}${CFG.clients}/values/${CR}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row})});ccur={row:+r.updates.updatedRange.match(/(\d+):/)[1],v}}
+ const i=cl.findIndex(r=>r.row==ccur.row);i<0?cl.push(ccur):cl[i]=ccur;toast('Saved ✔ '+v.Name);drawCl();show('clients')}catch(e){alert('Save failed: '+e.message)}}
+async function delC(){if(!ccur.row||!confirm('Delete '+ccur.v.Name+' from the customer list?'))return;try{
+ const m=await api(`${S}${CFG.clients}?fields=sheets.properties(sheetId,title)`);const sh=m.sheets.find(x=>x.properties.title==CT);if(!sh)throw Error('No '+CT+' tab found');
  await api(`${S}${CFG.clients}:batchUpdate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:[{deleteDimension:{range:{sheetId:sh.properties.sheetId,dimension:'ROWS',startIndex:ccur.row-1,endIndex:ccur.row}}}]})});
  toast('Deleted');await loadClients();show('clients')}catch(e){alert('Delete failed: '+e.message)}}
 // ---- gauge page
@@ -605,7 +610,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{show(b.datas
 $('#dueRows').onclick=e=>{if(e.target.closest('a'))return;const hb=e.target.closest('[data-hist]');if(hb){openHist(recs.find(r=>r.row==hb.dataset.hist).v,'due');return}const rt=e.target.closest('[data-retest]');if(rt){open(recs.find(r=>r.row==rt.dataset.retest),true);return}const tr=e.target.closest('tr');if(tr)open(recs.find(r=>r.row==tr.dataset.r))};
 $('#gSave').onclick=saveGauge;$('#gD').onchange=gNote;$('#mapRetry').onclick=()=>{for(const a in geo)if(geo[a]===0)delete geo[a];localStorage.setItem('bf_geo',JSON.stringify(geo));geocodeAll()};
 buildC();$('#cq').oninput=drawCl;$('#cNew').onclick=()=>openC();$('#cRef').onclick=()=>loadClients().catch(e=>say(e.message));$('#cBack').onclick=()=>show('clients');$('#cSave').onclick=saveC;$('#cDel').onclick=delC;
-$('#cRows').onclick=e=>{if(e.target.closest('a'))return;const t=e.target.closest('[data-test]');if(t){const c=cl.find(r=>r.row==t.dataset.test).v;open({row:0,v:{Customer:c['Company Name'],'Business Name':c['Company Name'],'Contact Person':c.Name,Phone:okPh(c.Phone),email:okEm(c.Email),Address:c.Address}});return}const tr=e.target.closest('tr');if(tr)openC(cl.find(r=>r.row==tr.dataset.c))};
+$('#cRows').onclick=e=>{if(e.target.closest('a'))return;const t=e.target.closest('[data-test]');if(t){const c=cl.find(r=>r.row==t.dataset.test).v;open({row:0,v:{Customer:c.Name,'Business Name':c.Type&&c.Type!='Residential'?c.Name:'N/a','Contact Person':cWho(c)||c.Name,Phone:cPh(c),email:okEm(c.Email),Address:cAddr(c)}});return}const tr=e.target.closest('tr');if(tr)openC(cl.find(r=>r.row==tr.dataset.c))};
 $('#bHist').onclick=()=>openHist({Address:getF('Address'),'Serial #':getF('Serial #'),'Device Use':getF('Device Use')},'form');$('#hBack').onclick=()=>show(histFrom);
 $('#hist').onclick=e=>{const tr=e.target.closest('tr[data-hr]');if(tr)open(recs.find(r=>r.row==tr.dataset.hr))};
 $('#bSW').onclick=()=>openSW();$('#swBack').onclick=()=>show('form');
