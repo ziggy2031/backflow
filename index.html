@@ -63,7 +63,7 @@ input,select,textarea,button{font-size:16px;padding:10px}#form .bar{top:0}#mapbo
 @page{size:A4;margin:0}
 @media print{header,.bar,.tabs,#tabs,#list,#form,#due,#clients,#cform,#mapPg,#gaugePg,#histPg,#swPg,#fillPg,#aPg,#aForm,#toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}#rep{padding:14mm}}
 </style></head><body>
-<header><span class="chip"><img src="logo.png" alt=""></span><div class="brand"><h1>Colin Bell Plumbing</h1><small>Backflow Testing · v2.4</small></div><span id="msg"></span><button id="bPend" hidden></button><button id="bSet">Settings</button><button id="bIn" class="p">Sign in</button><span class="chip sw"><img src="sydneywater.svg" alt=""></span></header>
+<header><span class="chip"><img src="logo.png" alt=""></span><div class="brand"><h1>Colin Bell Plumbing</h1><small>Backflow Testing · v2.5</small></div><span id="msg"></span><button id="bPend" hidden></button><button id="bSet">Settings</button><button id="bIn" class="p">Sign in</button><span class="chip sw"><img src="sydneywater.svg" alt=""></span></header>
 <main>
 <nav class="tabs" id="tabs"><button data-t="list" class="on">📋 Tests</button><button data-t="due">⏰ Due for retest <span id="dueN" class="badge"></span></button><button data-t="clients">👥 Clients</button><button data-t="mapPg">🗺 Map</button><button data-t="gaugePg">🧪 Gauge</button><button data-t="aPg">🏠 Assessment</button></nav>
 <section id="list"><div class="stats" id="stats"></div><div class="bar"><input id="q" placeholder="Search address, customer, serial…"><button id="bNew" class="p">+ New test</button><button id="bRef">Refresh</button></div>
@@ -426,7 +426,7 @@ const AREQ=['Property Address','Date','Multiple Meters','Interconnection','What 
 const AYN=['Multiple Meters','Interconnection','Submerged','Cross Connections','Back Pressure','Siphonage','BackflowValve Present','Testable'];
 const ALBL={'Assesor Name':'Assessor Name','Meter Size':'Meter size (mm)','License No':'Licence No',Submerged:'Submerged inlets'};
 const ASEED={'Meter Size':['20','25','32','40','50','65','80','100'],PropertyUse:['Residential Single Dwelling','Residential Multi Dwelling','Commercial','Industrial'],'Property Status':['Existing Property','New Property'],
- 'What is Present':['Fire Service','Boiler or Heating services','Cooling towers or Evaporative coolers','Medical or Laboratory equipment','Swimming pools or Spa'],
+ 'What is Present':['Fire Service','Fire Hose Reels','Boiler or Heating services','Cooling towers or Evaporative coolers','Medical or Laboratory equipment','Swimming pools or Spa'],
  Impact:['Serious illness or Death','Illness'],Substances:['Chemicals or solvents','Medical or Pharmaceutical substances']};
 const AMULTI=['PropertyUse','What is Present','Substances'];
 let acur=null;
@@ -514,6 +514,7 @@ function nccScore(v){const list=x=>String(x||'').split(',').map(z=>z.trim().toLo
  const total=t.a+t.b+t.c+t.d+t.e,band=total>=11?'High':total>=8?'Medium':total>=4?'Low':'None';
  const floor=has(pres,/cooling|medical|laborator/)?'High':'';
  return{t,total,band,floor}}
+const fireTxt=v=>{const w=String(v['What is Present']||'');const hy=/fire service|hydrant|sprinkler/i.test(w),hr=/hose ?reel/i.test(w);return hy?'Fire service (hydrants/sprinklers) present: a testable double check detector assembly (DCDA) is required on each fire connection.'+(hr?' Hose reels alone only need a DCVA.':''):hr?'Fire hose reels present: a testable double check valve assembly (DCVA) is enough for the hose reels.':''};
 const HR={None:0,Low:1,Medium:2,High:3},HN=['None','Low','Medium','High'];
 function assessResult(v){const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean),why=[];
  if(tf(v['Cross Connections']))why.push('cross connection');if(tf(v.Interconnection))why.push('interconnection');list(v['What is Present']).forEach(x=>why.push(x));list(v.Substances).forEach(x=>why.push(x));
@@ -526,7 +527,7 @@ function assessResult(v){const list=s=>String(s||'').split(',').map(x=>x.trim())
  return{mnote,risk,haz,prot,col:{None:'#2e7d32',Low:'#1a7fc4',Medium:'#e6a117',High:'#c0392b'}[haz],why,n,impact:why.length&&!im}}
 const aHazCell=v=>{const r=assessResult(v);return `<span style="font-weight:600;color:${r.col}">${esc(r.haz)}</span>`};
 function aResUI(){const el=$('#aRes');if(!el)return;const v={};AH.forEach(k=>v[k]=aGet(k));const r=assessResult(v);
- const fire=/fire/i.test(v['What is Present']||'')?'<div style="font-size:13px;color:#667;margin-top:6px">🔥 Fire service: needs a testable double check detector assembly (DCDA) on each fire connection</div>':'';
+ const fire=fireTxt(v)?'<div style="font-size:13px;color:#667;margin-top:6px">🔥 '+esc(fireTxt(v))+'</div>':'';
  const valve=tf(v['BackflowValve Present'])?(tf(v.Testable)?'Backflow valve already fitted – testable':'Backflow valve already fitted – not testable'):'No backflow valve fitted yet';
  el.innerHTML=`<div style="border-left:6px solid ${r.col};padding:10px 14px;background:#f7f9fb;border-radius:6px"><div style="font-size:13px;color:#667">${esc(v['Water Supply Authority']||'Water authority')} · Cross-connection risk: <b>${r.risk?'Yes':'No'}</b>${r.why.length?' ('+esc(r.why.slice(0,6).join(', '))+(r.why.length>6?'…':'')+')':''}</div>
  <div style="margin-top:4px">Hazard rating: <b style="color:${r.col}">${esc(r.haz)}</b></div><div style="font-size:19px;font-weight:700;margin-top:4px;color:${r.col}">${esc(r.prot)}</div><div style="font-size:13px;color:#667;margin-top:6px">${valve}</div>${r.mnote?`<div style="font-size:13px;color:#667;margin-top:6px">📏 ${esc(r.mnote)}</div>`:''}${fire}
@@ -540,7 +541,7 @@ $('#tabs [data-t=aPg]').addEventListener('click',drawA);
 // ---- assessment report (1 page)
 function aReport(){const v={};AH.forEach(k=>v[k]=aGet(k));const r=assessResult(v),e=esc,yn=x=>tf(x)?'Yes':'No',n=r.n;
  const sev=r.haz=='High'?'bad':r.haz=='None'||r.haz=='Low'?'ok':'';
- const fire=/fire/i.test(v['What is Present']||'')?'<br>Fire service present: a testable double check detector assembly (DCDA) is required on each fire connection.':'';
+ const fire=fireTxt(v)?'<br>'+e(fireTxt(v)):'';
  const valve=tf(v['BackflowValve Present'])?(tf(v.Testable)?'Backflow valve fitted – testable':'Backflow valve fitted – not testable')+(v.DateLastTest?' (last tested '+e(v.DateLastTest)+')':''):'No backflow valve fitted';
  repFrom='aForm';
  $('#rep').innerHTML=`<div class="cert">
@@ -563,7 +564,7 @@ function aReport(){const v={};AH.forEach(k=>v[k]=aGet(k));const r=assessResult(v
  <tr><th>Extent of contamination</th><td>${n.t.e}</td><th>NCC B5V1 total score</th><td><b>${n.total}</b> (${n.band})</td></tr></table>
  <div class="rs ${sev}" style="${sev?'':'color:#e6a117;border-color:#e6a117'}">Hazard rating: ${e(r.haz)}<div style="font-size:15px;font-weight:600;margin-top:3px">${e(r.prot)}</div></div>
  <div style="font-size:12px;color:#444">${n.floor?'Cooling tower / medical equipment is rated High under NCC Specification 41.<br>':''}${r.impact?'Impact not recorded – an unknown hazard is treated as High.<br>':''}${r.mnote?e(r.mnote)+'<br>':''}${fire.replace(/^<br>/,'')}</div>
- <br><div style="font-size:12.5px">I certify that this assessment was carried out with reference to AS/NZS 3500.1:2021, AS/NZS 2845.3:2020 and NCC 2022 Volume Three Part B5.</div><br>Colin Bell<br>
+ <br><div style="font-size:12.5px">I certify that this assessment was carried out with reference to AS/NZS 3500.1:2021, AS/NZS 2845.3:2020, NCC 2022 Volume Three Part B5 and the Sydney Water Water Meters Policy.</div><br>Colin Bell<br>
  <img src="signature.png" class="sig" onerror="this.style.display='none'"></div>`;
  show('report')}
 $('#aRep').onclick=aReport;
