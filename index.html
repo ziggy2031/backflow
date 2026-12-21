@@ -63,7 +63,7 @@ input,select,textarea,button{font-size:16px;padding:10px}#form .bar{top:0}#mapbo
 @page{size:A4;margin:0}
 @media print{header,.bar,.tabs,#tabs,#list,#form,#due,#clients,#cform,#mapPg,#gaugePg,#histPg,#swPg,#fillPg,#aPg,#aForm,#toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}#rep{padding:14mm}}
 </style></head><body>
-<header><span class="chip"><img src="logo.png" alt=""></span><div class="brand"><h1>Colin Bell Plumbing</h1><small>Backflow Testing · v2.5</small></div><span id="msg"></span><button id="bPend" hidden></button><button id="bSet">Settings</button><button id="bIn" class="p">Sign in</button><span class="chip sw"><img src="sydneywater.svg" alt=""></span></header>
+<header><span class="chip"><img src="logo.png" alt=""></span><div class="brand"><h1>Colin Bell Plumbing</h1><small>Backflow Testing · v2.6</small></div><span id="msg"></span><button id="bPend" hidden></button><button id="bSet">Settings</button><button id="bIn" class="p">Sign in</button><span class="chip sw"><img src="sydneywater.svg" alt=""></span></header>
 <main>
 <nav class="tabs" id="tabs"><button data-t="list" class="on">📋 Tests</button><button data-t="due">⏰ Due for retest <span id="dueN" class="badge"></span></button><button data-t="clients">👥 Clients</button><button data-t="mapPg">🗺 Map</button><button data-t="gaugePg">🧪 Gauge</button><button data-t="aPg">🏠 Assessment</button></nav>
 <section id="list"><div class="stats" id="stats"></div><div class="bar"><input id="q" placeholder="Search address, customer, serial…"><button id="bNew" class="p">+ New test</button><button id="bRef">Refresh</button></div>
@@ -427,7 +427,7 @@ const AYN=['Multiple Meters','Interconnection','Submerged','Cross Connections','
 const ALBL={'Assesor Name':'Assessor Name','Meter Size':'Meter size (mm)','License No':'Licence No',Submerged:'Submerged inlets'};
 const ASEED={'Meter Size':['20','25','32','40','50','65','80','100'],PropertyUse:['Residential Single Dwelling','Residential Multi Dwelling','Commercial','Industrial'],'Property Status':['Existing Property','New Property'],
  'What is Present':['Fire Service','Fire Hose Reels','Boiler or Heating services','Cooling towers or Evaporative coolers','Medical or Laboratory equipment','Swimming pools or Spa'],
- Impact:['Serious illness or Death','Illness'],Substances:['Chemicals or solvents','Medical or Pharmaceutical substances']};
+ Impact:['Serious illness or Death','Illness'],Substances:['None','Chemicals or solvents','Medical or Pharmaceutical substances']};
 const AMULTI=['PropertyUse','What is Present','Substances'];
 let acur=null;
 const aOptCustom=()=>{try{return JSON.parse(localStorage.getItem('bf_aopt')||'{}')}catch(e){return{}}};
@@ -500,8 +500,9 @@ async function delA(){if(!acur.row)return;
  for(const x of await qAll())if(x.row==acur.row&&x.k=='a')await qDel(x.id);toast('Deleted');await loadAssess();show('aPg')}catch(e){say('');alert(isNet(e)?'Delete needs a signal – try again when you are online.':'Delete failed: '+e.message)}}
 // result: risk -> hazard rating -> protection (Colin's workflow)
 const tf=x=>/^true$/i.test(String(x||'').trim());
+const NOSUB=/^(none|nil|n\/?a|no|no substances)$/i;
 // NCC 2022 Vol 3 B5V1 scoring (tables B5V1a-e), mapped from the assessment form answers
-function nccScore(v){const list=x=>String(x||'').split(',').map(z=>z.trim().toLowerCase()).filter(Boolean),use=list(v.PropertyUse),pres=list(v['What is Present']),sub=list(v.Substances);
+function nccScore(v){const list=x=>String(x||'').split(',').map(z=>z.trim().toLowerCase()).filter(Boolean),use=list(v.PropertyUse),pres=list(v['What is Present']),sub=list(v.Substances).filter(x=>!NOSUB.test(x));
  const has=(arr,re)=>arr.some(x=>re.test(x)),ind=has(use,/industrial/),com=has(use,/commercial/),multi=has(use,/multi/),chem=sub.length>0,med=has(sub,/medical|pharma/);
  const t={};
  t.a=ind?3:com?(chem?3:2):multi?2:use.length?1:1;
@@ -517,7 +518,7 @@ function nccScore(v){const list=x=>String(x||'').split(',').map(z=>z.trim().toLo
 const fireTxt=v=>{const w=String(v['What is Present']||'');const hy=/fire service|hydrant|sprinkler/i.test(w),hr=/hose ?reel/i.test(w);return hy?'Fire service (hydrants/sprinklers) present: a testable double check detector assembly (DCDA) is required on each fire connection.'+(hr?' Hose reels alone only need a DCVA.':''):hr?'Fire hose reels present: a testable double check valve assembly (DCVA) is enough for the hose reels.':''};
 const HR={None:0,Low:1,Medium:2,High:3},HN=['None','Low','Medium','High'];
 function assessResult(v){const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean),why=[];
- if(tf(v['Cross Connections']))why.push('cross connection');if(tf(v.Interconnection))why.push('interconnection');list(v['What is Present']).forEach(x=>why.push(x));list(v.Substances).forEach(x=>why.push(x));
+ if(tf(v['Cross Connections']))why.push('cross connection');if(tf(v.Interconnection))why.push('interconnection');list(v['What is Present']).forEach(x=>why.push(x));list(v.Substances).filter(x=>!NOSUB.test(x)).forEach(x=>why.push(x));
  const n=nccScore(v),im=String(v.Impact||'').toLowerCase();
  const ih=!why.length?0:!im?3:/death|serious|serial|severe/.test(im)?3:/illness|sick|disease/.test(im)?2:1;
  const ms=parseInt(String(v['Meter Size']||'').replace(/\D/g,''))||0,big=ms>=32,small=ms>0&&ms<32;
