@@ -63,7 +63,7 @@ input,select,textarea,button{font-size:16px;padding:10px}#form .bar{top:0}#mapbo
 @page{size:A4;margin:0}
 @media print{header,.bar,.tabs,#tabs,#list,#form,#due,#clients,#cform,#mapPg,#gaugePg,#histPg,#swPg,#fillPg,#aPg,#aForm,#toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}#rep{padding:14mm}}
 </style></head><body>
-<header><span class="chip"><img src="logo.png" alt=""></span><div class="brand"><h1>Colin Bell Plumbing</h1><small>Backflow Testing · v2.3</small></div><span id="msg"></span><button id="bPend" hidden></button><button id="bSet">Settings</button><button id="bIn" class="p">Sign in</button><span class="chip sw"><img src="sydneywater.svg" alt=""></span></header>
+<header><span class="chip"><img src="logo.png" alt=""></span><div class="brand"><h1>Colin Bell Plumbing</h1><small>Backflow Testing · v2.4</small></div><span id="msg"></span><button id="bPend" hidden></button><button id="bSet">Settings</button><button id="bIn" class="p">Sign in</button><span class="chip sw"><img src="sydneywater.svg" alt=""></span></header>
 <main>
 <nav class="tabs" id="tabs"><button data-t="list" class="on">📋 Tests</button><button data-t="due">⏰ Due for retest <span id="dueN" class="badge"></span></button><button data-t="clients">👥 Clients</button><button data-t="mapPg">🗺 Map</button><button data-t="gaugePg">🧪 Gauge</button><button data-t="aPg">🏠 Assessment</button></nav>
 <section id="list"><div class="stats" id="stats"></div><div class="bar"><input id="q" placeholder="Search address, customer, serial…"><button id="bNew" class="p">+ New test</button><button id="bRef">Refresh</button></div>
@@ -76,8 +76,8 @@ input,select,textarea,button{font-size:16px;padding:10px}#form .bar{top:0}#mapbo
 <section id="fillPg" hidden><div class="bar"><button id="fBack">← Back</button><button id="fSave" class="p">Write to sheet</button></div>
 <div class="sec" style="max-width:900px"><h4>🔧 Fill in Connection Type</h4><p class="swn" style="margin:0 0 8px">Best guess from Device Use and Meter #. Fix any wrong ones with the dropdown (rows with no guess are first), then click Write to sheet. Only blank rows are filled – anything already set is kept.</p><div id="fSum" style="font-size:15px"></div></div>
 <table><thead><tr><th>Date</th><th>Address</th><th>Device use</th><th>Meter</th><th>Connection type</th></tr></thead><tbody id="fRows"></tbody></table></section>
-<section id="clients" hidden><div class="bar"><input id="cq" placeholder="Search customers…"><button id="cNew" class="p">+ New customer</button><button id="cRef">Refresh</button><select id="cSort" style="width:auto"><option value="name">Sort: name</option><option value="last">Sort: last job (oldest first)</option><option value="spent">Sort: most spent</option><option value="tests">Sort: fewest tests</option></select><label style="font-size:13px;white-space:nowrap"><input type="checkbox" id="cIn" style="width:auto"> show inactive</label><span id="cMsg" style="color:var(--mu);font-size:13px"></span></div>
-<table><thead><tr><th>Customer</th><th>Contact</th><th>Phone</th><th>Email</th><th>Address</th><th>Rate</th><th>Tests</th><th>Jobs</th><th>Spent</th><th>Last job</th><th></th></tr></thead><tbody id="cRows"></tbody></table></section>
+<section id="clients" hidden><div class="bar"><input id="cq" placeholder="Search clients…"><button id="cNew" class="p">+ New client</button><button id="cRef">Refresh</button><span id="cMsg" style="color:var(--mu);font-size:13px"></span></div>
+<table><thead><tr><th>Company</th><th>Contact</th><th>Phone</th><th>Email</th><th>Address</th><th>Rate</th><th></th></tr></thead><tbody id="cRows"></tbody></table></section>
 <section id="cform" hidden><div class="bar"><button id="cBack">← Back</button><button id="cSave" class="p">Save</button><button id="cDel" class="d">Delete</button></div>
 <div class="sec"><h4>👥 Client</h4><div class="g" id="cGrid"></div></div></section>
 <section id="due" hidden><div class="bar"><label>Show devices due within <select id="dueWin" style="width:auto;display:inline-block"><option value="30">30 days</option><option value="60" selected>60 days</option><option value="90">90 days</option><option value="120">120 days</option></select></label><label><input type="checkbox" id="dueOld" style="width:auto"> include long overdue (&gt;6 months)</label><span id="dueMsg" style="color:var(--mu);font-size:13px"></span></div>
@@ -91,7 +91,7 @@ input,select,textarea,button{font-size:16px;padding:10px}#form .bar{top:0}#mapbo
 <datalist id="dl-b"></datalist><datalist id="dl-a"></datalist>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const H=['Date','Address','Property #','Device Use','Customer','Business Name','Contact Person','Phone','email','Test Type','Location','Device Purpose','Type','Brand','Model','Size','Strainer','Serial #','Meter #','Inlet Pressure','Downstream isolating valve','Check1','Relief Port','Check2','Bypass Meter No.','Bypass DCV Brand','DCDA Bypass Check1','DCDA Bypass Check 2','Notes','Image','Result','Gauge','GaugeSerial','GaugeDateTested','Dummy','Connection Type','Receipt #','CustomerID'];
+const H=['Date','Address','Property #','Device Use','Customer','Business Name','Contact Person','Phone','email','Test Type','Location','Device Purpose','Type','Brand','Model','Size','Strainer','Serial #','Meter #','Inlet Pressure','Downstream isolating valve','Check1','Relief Port','Check2','Bypass Meter No.','Bypass DCV Brand','DCDA Bypass Check1','DCDA Bypass Check 2','Notes','Image','Result','Gauge','GaugeSerial','GaugeDateTested','Dummy','Connection Type','Receipt #'];
 const SEG={'Connection Type':['Sydney Water meter','Boundary connection','Fire service'],'Test Type':['Annual','Initial'],'Device Purpose':['Containment','Zone','Individual'],'Strainer':['YES','NO'],'Downstream isolating valve':['Tight','Leak'],'Result':['PASS','FAIL']};
 const NUM=['Inlet Pressure','Check1','Relief Port','Check2','Size'],BYP=['Bypass Meter No.','Bypass DCV Brand','DCDA Bypass Check1','DCDA Bypass Check 2'];
 const KEEP_CLEAR=['Receipt #','Check1','Relief Port','Check2','Result','Image','Notes',...BYP.slice(2)];
@@ -148,7 +148,7 @@ async function pendUI(){const Q=await qAll().catch(()=>[]),b=$('#bPend');b.hidde
 async function overlay(){const Q=await qAll().catch(()=>[]);Q.forEach(it=>{const arr=it.k=='a'?arecs:recs,rec={row:it.row>0?it.row:-it.id,v:it.v,pending:1};const i=arr.findIndex(r=>r.row==rec.row);i<0?arr.push(rec):arr[i]=rec});pendUI()}
 function cacheSave(){try{localStorage.setItem('bf_cache',JSON.stringify({recs,gauge,t:Date.now()}))}catch(e){}}
 async function loadCache(e){try{const c=JSON.parse(localStorage.getItem('bf_cache')||'null');if(!c)return false;recs=c.recs||[];gauge=c.gauge||{};
- try{cl=JSON.parse(localStorage.getItem('bf_cl2')||'[]');drawCl()}catch(x){}
+ try{cl=JSON.parse(localStorage.getItem('bf_cl')||'[]');drawCl()}catch(x){}
  try{arecs=JSON.parse(localStorage.getItem('bf_acache')||'[]')}catch(x){arecs=[]}
  const brands=[...new Set(recs.map(r=>r.v.Brand).filter(Boolean))].sort();$('#dl-b').innerHTML=brands.map(b=>`<option>${esc(b)}`).join('');
  await overlay();draw();drawA();say((e&&!isNet(e)?'Not signed in':'Offline')+' – saved copy from '+new Date(c.t).toLocaleString('en-AU',{dateStyle:'short',timeStyle:'short'}));return true}catch(x){return false}}
@@ -160,7 +160,7 @@ async function sync(){if(syncing){again=true;return}syncing=true;let done=0,why=
     if(it.img){const n=it.imgName||`${fd(new Date()).replace(/\//g,'')}.Image.${Date.now()}.jpg`,b='bfb'+Date.now();
      const body=new Blob([`--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:n,parents:[CFG.folder]})}\r\n--${b}\r\nContent-Type: ${it.img.type||'image/jpeg'}\r\n\r\n`,it.img,`\r\n--${b}--`]);
      await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});it.v.Image=`${CFG.imgdir}/${n}`;it.img=null;await qPut(it)}
-    const T=it.k=='a'?{id:CFG.assess,cols:AH,last:'W',kf:['Property Address','Date','Property No.']}:{id:CFG.sheet,cols:H,last:'AL',kf:['Date','Address','Serial #']};const row=[T.cols.map(k=>it.v[k]??'')];
+    const T=it.k=='a'?{id:CFG.assess,cols:AH,last:'X',kf:['Property Address','Date','Property No.']}:{id:CFG.sheet,cols:H,last:'AK',kf:['Date','Address','Serial #']};const row=[T.cols.map(k=>it.v[k]??'')];
     if(it.row>0){
      if(it.key){const g=await api(`${S}${T.id}/values/Sheet1!A${it.row}:${T.last}${it.row}`),x=(g.values||[[]])[0]||[];
       const k=T.kf.map(f=>x[T.cols.indexOf(f)]).map(z=>z??'').join('|');
@@ -175,8 +175,8 @@ async function sync(){if(syncing){again=true;return}syncing=true;let done=0,why=
  else if(why)say(why=='offline'?'Offline – will sync when you have signal':why);
  if(again){again=false;return sync()}}
 async function load(){say('Loading…');try{
- const d=await api(`${S}${CFG.sheet}/values/Sheet1!A1:AL?valueRenderOption=FORMATTED_VALUE`);
- recs=d.values.slice(1).map((r,i)=>({row:i+2,v:Object.fromEntries(H.map((h,j)=>[h,r[j]??'']))})).filter(r=>r.v.Address||r.v.Date);try{drawCl()}catch(e){}
+ const d=await api(`${S}${CFG.sheet}/values/Sheet1!A1:AK?valueRenderOption=FORMATTED_VALUE`);
+ recs=d.values.slice(1).map((r,i)=>({row:i+2,v:Object.fromEntries(H.map((h,j)=>[h,r[j]??'']))})).filter(r=>r.v.Address||r.v.Date);
  try{const g=await api(`${S}${CFG.sheet}/values/Gauge!A2:C2`);const x=g.values[0];gauge={Gauge:x[0],GaugeSerial:x[1],GaugeDateTested:y4(x[2])}}catch(e){}
  cacheSave();await overlay();
  const brands=[...new Set(recs.map(r=>r.v.Brand).filter(Boolean))].sort();$('#dl-b').innerHTML=brands.map(b=>`<option>${esc(b)}`).join('');
@@ -216,28 +216,23 @@ function drawDue(){const L=dueList(+$('#dueWin').value,$('#dueOld').checked);
  $('#dueRows').innerHTML=L.map(({r,due,left})=>{const v=r.v,f=v.Result=='FAIL';
   const st=f?'<span class="pill fail">FAILED – retest</span>':left<0?`<span class="pill fail">${-left} days overdue</span>`:left<=30?`<span class="pill amb">due in ${left} days</span>`:`<span class="pill blu">due in ${left} days</span>`;
   return `<tr data-r="${r.row}"><td>${f?"ASAP":fd(due)}<td>${st}<td>${esc(v.Address)}<td>${esc(v['Device Use'])}<td>${esc((v['Serial #']||'').toUpperCase())}<td>${esc([v['Business Name']!='N/a'?v['Business Name']:v.Customer,v['Contact Person'],v.Phone].filter(Boolean).join(' · '))}<td style="white-space:nowrap"><a class="btn" target="_blank" rel="noopener" href="${mailLink(r)}">✉ Email</a> <button data-hist="${r.row}">History</button> <button class="p" data-retest="${r.row}">Retest</button>`}).join('')}
-function custList(){if(!cl.length&&tok)loadClients().catch(()=>{});$('#dl-cust').innerHTML=cl.map(r=>`<option value="${esc(r.v.CustomerID)}">${esc(r.v.Name)}${r.v.Suburb?' · '+esc(r.v.Suburb):''}</option>`).join('')}
-function custInfo(){const i=$('#custInfo');if(!i)return;const id=getF('CustomerID').trim().toUpperCase(),c=(cl.find(r=>r.v.CustomerID==id)||{}).v;i.textContent=!id?'':!cl.length?id:c?'✔ '+c.Name+(c.Rate?' · rate '+c.Rate:''):'⚠ Not in customer list'}
-function pickCust(val){let id=val.trim();const byName=cl.find(r=>r.v.Name.toLowerCase()==id.toLowerCase());if(byName)id=byName.v.CustomerID;id=id.toUpperCase();setF('CustomerID',id);
- const c=(cl.find(r=>r.v.CustomerID==id)||{}).v;if(c){const fill={Customer:c.Name,'Business Name':c.Type&&c.Type!='Residential'?c.Name:'N/a','Contact Person':cWho(c)||c.Name,Phone:cPh(c),email:okEm(c.Email)};for(const k in fill)if(!getF(k)&&fill[k])setF(k,fill[k])}custInfo()}
-function build(){const SECS=[['🏠 Site & client',['CustomerID','Date','Address','Property #','Customer','Business Name','Contact Person','Phone','email']],['🔧 Device',['Connection Type','Test Type','Device Purpose','Location','Device Use','Type','Brand','Model','Size','Strainer','Serial #','Meter #','Bypass Meter No.','Bypass DCV Brand']],['📈 Test readings',['Inlet Pressure','Downstream isolating valve','Check1','Relief Port','Check2','DCDA Bypass Check1','DCDA Bypass Check 2']],['✅ Result & photo',['Result','Receipt #','Notes','Image']],['🧪 Test gauge',['Gauge','GaugeSerial','GaugeDateTested']]];
+function build(){const SECS=[['🏠 Site & client',['Date','Address','Property #','Customer','Business Name','Contact Person','Phone','email']],['🔧 Device',['Connection Type','Test Type','Device Purpose','Location','Device Use','Type','Brand','Model','Size','Strainer','Serial #','Meter #','Bypass Meter No.','Bypass DCV Brand']],['📈 Test readings',['Inlet Pressure','Downstream isolating valve','Check1','Relief Port','Check2','DCDA Bypass Check1','DCDA Bypass Check 2']],['✅ Result & photo',['Result','Receipt #','Notes','Image']],['🧪 Test gauge',['Gauge','GaugeSerial','GaugeDateTested']]];
  const fld=h=>{let i;
  if(SEG[h])i=`<div class="seg" data-f="${h}" ${h=='Device Purpose'?'data-m=1':''}>${SEG[h].map(o=>`<button type="button" data-o="${o}">${o}</button>`).join('')}</div>`;
  else if(h=='Type')i=`<select data-f="${h}">${['RPZ','DCV','DCDA','PVB','SVB'].map(o=>`<option>${o}`).join('')}</select>`;
  else if(h=='Date'||h=='GaugeDateTested')i=`<input type="date" data-f="${h}" data-date="1">`;
  else if(h=='Notes')i=`<textarea rows=2 data-f="${h}"></textarea>`;
  else if(h=='Image')i=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="imgcB" class="p">📷 Take photo</button><button type="button" id="imgB">🖼 Choose file</button></div><input type="file" accept="image/*" capture="environment" id="imgc" hidden><input type="file" accept="image/*" id="img" hidden><div id="imgn" style="font-size:13px;color:var(--mu);margin-top:4px"></div>`;
- else i=`<input data-f="${h}" ${NUM.includes(h)&&h!='Size'?'type="number" step="any"':''} ${h=='Brand'||h=='Bypass DCV Brand'?'class="dd" autocomplete="off"':''} ${h=='Address'?'autocomplete="off"':''}${h=='CustomerID'?'list="dl-cust" autocomplete="off" placeholder="Start typing a customer name…"':''}>`;
- if(h=='CustomerID')return `<div class="w2" data-w="${h}"><label>Customer (from customer list)</label>${i}<div id="custInfo" style="font-size:13px;color:var(--mu);margin-top:3px"></div><datalist id="dl-cust"></datalist></div>`;
+ else i=`<input data-f="${h}" ${NUM.includes(h)&&h!='Size'?'type="number" step="any"':''} ${h=='Brand'||h=='Bypass DCV Brand'?'class="dd" autocomplete="off"':''} ${h=='Address'?'autocomplete="off"':''}>`;
  return `<div class="${['Address','Notes','Device Purpose','Connection Type'].includes(h)?'w2':''}" data-w="${h}"><label>${h}</label>${i}</div>`};
  $('#grid').innerHTML=SECS.map(([t,l])=>`<div class="sec"><h4>${t}</h4><div class="g">${l.map(fld).join('')}</div></div>`).join('');
  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const s=b.parentNode;if(s.dataset.m){b.classList.toggle('on');vis();return}[...s.children].forEach(x=>x.classList.remove('on','f'));
   if(s.dataset.f=='Test Type'||s.dataset.f=='Strainer'||true)b.classList.add('on');if(b.dataset.o=='FAIL'||b.dataset.o=='Leak')b.classList.add('f');vis()});
- document.querySelectorAll('[data-f="Meter #"],[data-f="Bypass Meter No."],[data-f="Serial #"]').forEach(i=>i.oninput=()=>{const p=i.selectionStart;i.value=i.value.toUpperCase();i.setSelectionRange(p,p)});$('[data-f=Type]').onchange=()=>{vis();rpzChk()};$('#grid').addEventListener('input',()=>rpzChk());suggestTests();$('[data-f=CustomerID]').onfocus=custList;$('[data-f=CustomerID]').onchange=e=>pickCust(e.target.value);let t;$('[data-f=Address]').oninput=e=>{return;
+ document.querySelectorAll('[data-f="Meter #"],[data-f="Bypass Meter No."],[data-f="Serial #"]').forEach(i=>i.oninput=()=>{const p=i.selectionStart;i.value=i.value.toUpperCase();i.setSelectionRange(p,p)});$('[data-f=Type]').onchange=()=>{vis();rpzChk()};$('#grid').addEventListener('input',()=>rpzChk());suggestTests();let t;$('[data-f=Address]').oninput=e=>{return;
   t=setTimeout(async()=>{try{const r=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=au&limit=5&q='+encodeURIComponent(v))).json();
    $('#dl-a').innerHTML=r.map(x=>`<option>${esc(x.display_name.replace(/, (City of|Council).*?,/,',').slice(0,120))}`).join('')}catch(e){}},500)};
  $('[data-f=Address]').onchange=e=>{const m=recs.filter(r=>r.v.Address==e.target.value).sort((a,b)=>pd(b.v.Date)-pd(a.v.Date))[0];
-  if(m&&!$('[data-f="Property #"]').value){for(const k of ['Property #','Customer','Business Name','Contact Person','Phone','email'])setF(k,m.v[k]);if(!getF('CustomerID')&&m.v.CustomerID){setF('CustomerID',m.v.CustomerID);custInfo()}}}}
+  if(m&&!$('[data-f="Property #"]').value){for(const k of ['Property #','Customer','Business Name','Contact Person','Phone','email'])setF(k,m.v[k])}}}
 function vis(){const t=$('[data-f=Type]').value;{const pu=getF('Device Purpose'),z=/zone|individual/i.test(pu)&&!/containment/i.test(pu);$('[data-w="Receipt #"]').style.display=z?'none':''}$('[data-w="Relief Port"]').style.display=t=='RPZ'?'':'none';
  BYP.forEach(k=>$(`[data-w="${k}"]`).style.display=t=='DCDA'?'':'none')}
 const RPZMIN={Check1:35,'Relief Port':14,Check2:7},DCMIN={Check1:7,Check2:7,'DCDA Bypass Check1':7,'DCDA Bypass Check 2':7},LBL={Check1:'Check 1',Check2:'Check 2','Relief Port':'Relief port','DCDA Bypass Check1':'Bypass check 1','DCDA Bypass Check 2':'Bypass check 2'};
@@ -252,8 +247,8 @@ function getF(k){const e=$(`[data-f="${k}"]`);if(!e)return'';if(e.classList.cont
 function open(rec,copy){cur=copy?{row:0,v:{...rec.v}}:rec;const v=cur.v;H.forEach(k=>{if(k!='Image'&&k!='Dummy')setF(k,v[k])});
  if(copy){KEEP_CLEAR.forEach(k=>{if(k!='Image')setF(k,'')});setF('Date',fd(new Date()));for(const k in gauge)setF(k,gauge[k]);cur.v.Image=''}
  if(!rec.row&&!copy){for(const k in gauge)setF(k,gauge[k]);setF('Date',fd(new Date()));setF('Test Type','Annual');setF('Strainer','YES')}
- clearImg();$('#imgn').textContent=cur.v.Image||'';custInfo();vis();rpzChk();$('#bDel').hidden=!cur.row;show('form');scrollTo(0,0)}
-async function save(){say('Saving…');try{const v={};H.forEach(k=>v[k]=k=='Image'?cur.v.Image||'':k=='Dummy'?'0':(k=='Meter #'||k=='Bypass Meter No.'||k=='Serial #'||k=='CustomerID')?getF(k).trim().toUpperCase():k=='Size'?getF(k).replace(/\s*mm\s*$/i,''):getF(k));
+ clearImg();$('#imgn').textContent=cur.v.Image||'';vis();rpzChk();$('#bDel').hidden=!cur.row;show('form');scrollTo(0,0)}
+async function save(){say('Saving…');try{const v={};H.forEach(k=>v[k]=k=='Image'?cur.v.Image||'':k=='Dummy'?'0':(k=='Meter #'||k=='Bypass Meter No.'||k=='Serial #')?getF(k).toUpperCase():k=='Size'?getF(k).replace(/\s*mm\s*$/i,''):getF(k));
  for(const k of ['Date','Address','Property #','Type']) if(!v[k])throw Error(k+' is required');
  {const low=rpzLow(v);if(low.length&&v.Result=='PASS'&&!confirm('Below minimum:\n'+low.join('\n')+'\n\nResult is PASS. Save anyway?')){say('');return}}
  const f=imgFile(),Q=await qAll();let it=cur.row<0?Q.find(x=>x.id==-cur.row):cur.row>0?Q.find(x=>x.row==cur.row&&x.k!='a'):null;
@@ -306,31 +301,24 @@ function report(){repFrom='list';const v0={};H.forEach(k=>v0[k]=k=='Image'?(cur.
  <img class="ph" data-p="${e(v.Image)}" style="display:none"></div>`}).join('');
  document.querySelectorAll('#rep .ph').forEach(i=>i.dataset.p&&photo(i.dataset.p,i));show('report')}
 // ---- clients
-const CH=['CustomerID','Name','Type','FirstName','LastName','Email','Mobile','Phone','Street','Suburb','State','Postcode','PostalAddress','Rate','PaymentTerms','XeroAccountNo','Flags','Notes','Status','Jobs (Xero)','Total spent','Last invoice'];let cl=[],ccur=null;
-const CT='Customers',CR=`${CT}!A1:V`,CLBL={CustomerID:'Customer ID',Name:'Customer / company name',FirstName:'Contact first name',LastName:'Contact last name',PostalAddress:'Postal / billing address',PaymentTerms:'Payment terms',XeroAccountNo:'Xero account no.'};
-const cAddr=v=>[v.Street,[v.Suburb,v.State,v.Postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-const cPh=v=>okPh(v.Mobile)||okPh(v.Phone),cWho=v=>[v.FirstName,v.LastName].filter(Boolean).join(' ');
+const CH=['Company Name','Name','Phone','Email','Address','rate'];let cl=[],ccur=null;
 const okPh=v=>v&&!/^(0+|na|lookup)$/i.test(v.trim())?v.trim():'',okEm=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((v||'').trim())?v.trim():'';
 const gmail=to=>`https://mail.google.com/mail/?authuser=${encodeURIComponent(CFG.email)}&view=cm&fs=1&to=${encodeURIComponent(to)}`;
-async function loadClients(){$('#cMsg').textContent='Loading…';const d=await api(`${S}${CFG.clients}/values/${CR}`);
- cl=(d.values||[]).slice(1).map((r,i)=>({row:i+2,v:Object.fromEntries(CH.map((h,j)=>[h,r[j]??'']))})).filter(r=>r.v.Name);try{localStorage.setItem('bf_cl2',JSON.stringify(cl))}catch(e){}drawCl()}
-function cStats(){const m={};recs.forEach(r=>{const id=(r.v.CustomerID||'').trim().toUpperCase();if(!id||!r.v.Date)return;const x=m[id]=m[id]||{n:0,last:new Date(0)};x.n++;const d=pd(r.v.Date);if(d>x.last)x.last=d});return m}
-const lastJob=(r,S)=>{const t=(S[r.v.CustomerID]||{}).last||new Date(0),i=pd(r.v['Last invoice']);return t>i?t:i};
-function drawCl(){const q=$('#cq').value.toLowerCase(),showIn=$('#cIn').checked,srt=$('#cSort').value,S=cStats(),st=r=>S[r.v.CustomerID]||{n:0,last:new Date(0)},lj=r=>lastJob(r,S);
- const L=cl.filter(r=>(showIn||!/inactive/i.test(r.v.Status))&&(!q||Object.values(r.v).join(' ').toLowerCase().includes(q))).sort((a,b)=>srt=='last'?lj(a)-lj(b)||a.v.Name.localeCompare(b.v.Name):srt=='spent'?(+b.v['Total spent']||0)-(+a.v['Total spent']||0):srt=='tests'?st(a).n-st(b).n||a.v.Name.localeCompare(b.v.Name):a.v.Name.toLowerCase().localeCompare(b.v.Name.toLowerCase()));
- $('#cMsg').textContent=L.length+' customers'+(showIn?'':' (inactive hidden)');
- $('#cRows').innerHTML=L.map(r=>{const v=r.v,p=cPh(v),m=okEm(v.Email);
-  return `<tr data-c="${r.row}"><td><b${/inactive/i.test(v.Status)?' style="opacity:.5;text-decoration:line-through"':''}>${esc(v.Name)}</b>${v.Type&&v.Type!='Residential'?` <span style="color:var(--mu);font-size:12px">${esc(v.Type)}</span>`:''}<td>${esc(cWho(v))}<td>${p?`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`:''}<td>${m?`<a target="_blank" rel="noopener" href="${gmail(m)}">${esc(m)}</a>`:''}<td>${esc(cAddr(v))}<td>${esc(v.Rate)}<td style="text-align:center">${st(r).n||''}<td style="text-align:center">${esc(v['Jobs (Xero)'])}<td style="text-align:right">${v['Total spent']?'$'+Number(v['Total spent']).toLocaleString():''}<td style="white-space:nowrap">${lj(r).getTime()>0?fd(lj(r)):''}<td style="white-space:nowrap"><button data-test="${r.row}">+ Test</button>`}).join('')}
-function buildC(){$('#cGrid').innerHTML=CH.map(h=>`<div class="${['Name','Street','PostalAddress','Flags','Notes'].includes(h)?'w2':''}"><label>${CLBL[h]||h}</label><input data-cf="${h}"${['CustomerID','Jobs (Xero)','Total spent','Last invoice'].includes(h)?' readonly':''}${h=='Type'?' list="dl-ct"':''}${h=='Status'?' list="dl-cs" placeholder="Active"':''}></div>`).join('')+'<datalist id="dl-cs"><option>Active<option>Inactive</datalist>'+'<datalist id="dl-ct"><option>Residential<option>Business<option>Agent<option>Strata<option>Trade</datalist>'}
+async function loadClients(){$('#cMsg').textContent='Loading…';const d=await api(`${S}${CFG.clients}/values/Sheet1!A1:F`);
+ cl=(d.values||[]).slice(1).map((r,i)=>({row:i+2,v:Object.fromEntries(CH.map((h,j)=>[h,r[j]??'']))})).filter(r=>r.v['Company Name']||r.v.Name);try{localStorage.setItem('bf_cl',JSON.stringify(cl))}catch(e){}drawCl()}
+function drawCl(){const q=$('#cq').value.toLowerCase();
+ const L=cl.filter(r=>!q||Object.values(r.v).join(' ').toLowerCase().includes(q)).sort((a,b)=>a.v['Company Name'].toLowerCase().localeCompare(b.v['Company Name'].toLowerCase()));
+ $('#cMsg').textContent=L.length+' clients';
+ $('#cRows').innerHTML=L.map(r=>{const v=r.v,p=okPh(v.Phone),m=okEm(v.Email);
+  return `<tr data-c="${r.row}"><td><b>${esc(v['Company Name'])}</b><td>${esc(v.Name)}<td>${p?`<a href="tel:${p.replace(/[^\d+]/g,'')}">${esc(p)}</a>`:''}<td>${m?`<a target="_blank" rel="noopener" href="${gmail(m)}">${esc(m)}</a>`:''}<td>${esc(v.Address)}<td>${esc(v.rate)}<td style="white-space:nowrap"><button data-test="${r.row}">+ Test</button>`}).join('')}
+function buildC(){$('#cGrid').innerHTML=CH.map(h=>`<div class="${h=='Address'?'w2':''}"><label>${h=='rate'?'Rate':h=='Name'?'Contact name':h}</label><input data-cf="${h}"></div>`).join('')}
 function openC(rec){ccur=rec||{row:0,v:{}};CH.forEach(h=>$(`[data-cf="${h}"]`).value=ccur.v[h]||'');$('#cDel').hidden=!ccur.row;show('cform');scrollTo(0,0)}
-async function saveC(){try{const v={};CH.forEach(h=>v[h]=$(`[data-cf="${h}"]`).value.trim());if(!v.Name)throw Error('Customer name is required');
- if(!v.CustomerID){const n=Math.max(0,...cl.map(r=>+(r.v.CustomerID||'').replace(/\D/g,'')||0))+1;v.CustomerID='C'+String(n).padStart(4,'0')}
- const row=[CH.map(h=>v[h])];
- if(ccur.row){await api(`${S}${CFG.clients}/values/${CT}!A${ccur.row}:V${ccur.row}?valueInputOption=USER_ENTERED`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row})});ccur.v=v}
- else{const r=await api(`${S}${CFG.clients}/values/${CR}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row})});ccur={row:+r.updates.updatedRange.match(/(\d+):/)[1],v}}
- const i=cl.findIndex(r=>r.row==ccur.row);i<0?cl.push(ccur):cl[i]=ccur;toast('Saved ✔ '+v.Name);drawCl();show('clients')}catch(e){alert('Save failed: '+e.message)}}
-async function delC(){if(!ccur.row||!confirm('Delete '+ccur.v.Name+' from the customer list?'))return;try{
- const m=await api(`${S}${CFG.clients}?fields=sheets.properties(sheetId,title)`);const sh=m.sheets.find(x=>x.properties.title==CT);if(!sh)throw Error('No '+CT+' tab found');
+async function saveC(){try{const v={};CH.forEach(h=>v[h]=$(`[data-cf="${h}"]`).value.trim());if(!v['Company Name'])throw Error('Company Name is required');const row=[CH.map(h=>v[h])];
+ if(ccur.row){await api(`${S}${CFG.clients}/values/Sheet1!A${ccur.row}:F${ccur.row}?valueInputOption=USER_ENTERED`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row})});ccur.v=v}
+ else{const r=await api(`${S}${CFG.clients}/values/Sheet1!A1:F:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row})});ccur={row:+r.updates.updatedRange.match(/(\d+):/)[1],v}}
+ const i=cl.findIndex(r=>r.row==ccur.row);i<0?cl.push(ccur):cl[i]=ccur;toast('Saved ✔ '+v['Company Name']);drawCl();show('clients')}catch(e){alert('Save failed: '+e.message)}}
+async function delC(){if(!ccur.row||!confirm('Delete '+ccur.v['Company Name']+' from the clients sheet?'))return;try{
+ const m=await api(`${S}${CFG.clients}?fields=sheets.properties(sheetId,title)`);const sh=m.sheets.find(x=>x.properties.title=='Sheet1')||m.sheets[0];
  await api(`${S}${CFG.clients}:batchUpdate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:[{deleteDimension:{range:{sheetId:sh.properties.sheetId,dimension:'ROWS',startIndex:ccur.row-1,endIndex:ccur.row}}}]})});
  toast('Deleted');await loadClients();show('clients')}catch(e){alert('Delete failed: '+e.message)}}
 // ---- gauge page
@@ -433,11 +421,11 @@ async function saveFill(){try{const max=Math.max(...recs.map(r=>r.row)),by={};re
  recs.forEach(r=>{if(!r.v['Connection Type']&&fillMap[r.row])r.v['Connection Type']=fillMap[r.row]});toast('Connection types written ✔');draw();show('list')}catch(e){alert('Write failed: '+e.message)}}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!window.bfNative)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---- assessments (BackflowAssessment sheet)
-const AH=['Property Address','PropertyUse','Property No.','Property Status','Meter No.','Water Supply Authority','Date','Assesor Name','License No','Type of Water Supply','Multiple Meters','Interconnection','What is Present','Submerged','Impact','Substances','Cross Connections','Back Pressure','Siphonage','BackflowValve Present','Testable','DateLastTest','Score'];
+const AH=['Property Address','PropertyUse','Property No.','Property Status','Meter No.','Water Supply Authority','Date','Assesor Name','License No','Type of Water Supply','Multiple Meters','Interconnection','What is Present','Submerged','Impact','Substances','Cross Connections','Back Pressure','Siphonage','BackflowValve Present','Testable','DateLastTest','Score','Meter Size'];
 const AREQ=['Property Address','Date','Multiple Meters','Interconnection','What is Present','Submerged','Substances','Cross Connections','Back Pressure','Siphonage','BackflowValve Present','Testable'];
 const AYN=['Multiple Meters','Interconnection','Submerged','Cross Connections','Back Pressure','Siphonage','BackflowValve Present','Testable'];
-const ALBL={'Assesor Name':'Assessor Name','License No':'Licence No',Submerged:'Submerged inlets'};
-const ASEED={PropertyUse:['Residential Single Dwelling','Residential Multi Dwelling','Commercial','Industrial'],'Property Status':['Existing Property','New Property'],
+const ALBL={'Assesor Name':'Assessor Name','Meter Size':'Meter size (mm)','License No':'Licence No',Submerged:'Submerged inlets'};
+const ASEED={'Meter Size':['20','25','32','40','50','65','80','100'],PropertyUse:['Residential Single Dwelling','Residential Multi Dwelling','Commercial','Industrial'],'Property Status':['Existing Property','New Property'],
  'What is Present':['Fire Service','Boiler or Heating services','Cooling towers or Evaporative coolers','Medical or Laboratory equipment','Swimming pools or Spa'],
  Impact:['Serious illness or Death','Illness'],Substances:['Chemicals or solvents','Medical or Pharmaceutical substances']};
 const AMULTI=['PropertyUse','What is Present','Substances'];
@@ -464,8 +452,8 @@ function buildA(){const seg=(k,opts,m)=>`<div class="seg" data-f="${k}" ${m?'dat
   else if(k=='Score')i=`<div class="stp"><button type="button" data-step="-1">−</button><input type="number" step="1" data-f="Score"><button type="button" data-step="1">+</button></div>`;
   else if(k=='License No')i=`<input data-f="${k}" readonly style="background:#f1f3f5;color:#667">`;
   else i=`<input data-f="${k}" ${k=='Property Address'?'autocomplete="off"':''}>`;
-  return `<div class="${['Property Address','PropertyUse','What is Present','Substances','Type of Water Supply','Water Supply Authority','Property Status','Impact'].includes(k)?'w2':''}"><label>${ALBL[k]||k}${AREQ.includes(k)?' <span style="color:#c0392b">*</span>':''}</label>${i}</div>`};
- const SEC=[['🏠 Property',['Property Address','PropertyUse','Property No.','Property Status','Meter No.','Water Supply Authority']],['📝 Assessment',['Date','Assesor Name','License No','Type of Water Supply','Multiple Meters','Interconnection','What is Present','Submerged','Impact','Substances']],['⚠ Hazard',['Cross Connections','Back Pressure','Siphonage','BackflowValve Present','Testable','DateLastTest','Score']]];
+  return `<div class="${['Property Address','PropertyUse','What is Present','Substances','Type of Water Supply','Water Supply Authority','Property Status','Impact','Meter Size'].includes(k)?'w2':''}"><label>${ALBL[k]||k}${AREQ.includes(k)?' <span style="color:#c0392b">*</span>':''}</label>${i}</div>`};
+ const SEC=[['🏠 Property',['Property Address','PropertyUse','Property No.','Property Status','Meter No.','Meter Size','Water Supply Authority']],['📝 Assessment',['Date','Assesor Name','License No','Type of Water Supply','Multiple Meters','Interconnection','What is Present','Submerged','Impact','Substances']],['⚠ Hazard',['Cross Connections','Back Pressure','Siphonage','BackflowValve Present','Testable','DateLastTest','Score']]];
  $('#aGrid').innerHTML=SEC.map(([t,l])=>`<div class="sec"><h4>${t}</h4><div class="g">${l.map(fld).join('')}</div></div>`).join('')+'<div class="sec"><h4>📋 Result</h4><div id="aRes"></div></div>';
  suggestAssess();const mi=aE('Meter No.');mi.oninput=()=>{const p=mi.selectionStart;mi.value=mi.value.toUpperCase();mi.setSelectionRange(p,p)};
  let t;const ad=aE('Property Address');ad.oninput=e=>{return;
@@ -491,7 +479,7 @@ function openA(rec,copy){buildA();acur=copy?{row:0,v:{...rec.v}}:rec;const v=acu
 function drawA(){const q=$('#aq').value.toLowerCase();
  const L=arecs.filter(r=>!q||Object.values(r.v).join(' ').toLowerCase().includes(q)).sort((a,b)=>pd(b.v.Date)-pd(a.v.Date)||b.row-a.row);
  $('#aRows').innerHTML=L.map(r=>`<tr data-r="${r.row}"><td>${r.pending?'⏳ ':''}${esc(r.v.Date)}<td>${esc(r.v['Property Address'])}<td>${esc(r.v.PropertyUse)}<td>${esc(r.v['Property Status'])}<td>${aHazCell(r.v)}<td>${esc(r.v.Score)}`).join('')||'<tr><td colspan=6 style="color:var(--mu)">No assessments yet</td></tr>'}
-async function loadAssess(){const d=await api(`${S}${CFG.assess}/values/Sheet1!A1:W?valueRenderOption=FORMATTED_VALUE`);
+async function loadAssess(){const d=await api(`${S}${CFG.assess}/values/Sheet1!A1:X?valueRenderOption=FORMATTED_VALUE`);
  arecs=(d.values||[]).slice(1).map((r,i)=>({row:i+2,v:Object.fromEntries(AH.map((h,j)=>[h,r[j]??'']))})).filter(r=>r.v['Property Address']);
  try{localStorage.setItem('bf_acache',JSON.stringify(arecs))}catch(e){}await overlay();drawA()}
 async function saveA(){say('Saving…');try{const v={};AH.forEach(k=>v[k]=k=='Meter No.'?aGet(k).toUpperCase():aGet(k));
@@ -531,15 +519,17 @@ function assessResult(v){const list=s=>String(s||'').split(',').map(x=>x.trim())
  if(tf(v['Cross Connections']))why.push('cross connection');if(tf(v.Interconnection))why.push('interconnection');list(v['What is Present']).forEach(x=>why.push(x));list(v.Substances).forEach(x=>why.push(x));
  const n=nccScore(v),im=String(v.Impact||'').toLowerCase();
  const ih=!why.length?0:!im?3:/death|serious|serial|severe/.test(im)?3:/illness|sick|disease/.test(im)?2:1;
- const haz=HN[Math.max(HR[n.band],n.floor?3:0,ih)],risk=haz!='None';
- const prot={None:'No backflow prevention required',Low:'Low hazard protection (non-testable device)',Medium:'DCVA at boundary (testable double check valve)',High:'RPZ or air gap at boundary'}[haz];
- return{risk,haz,prot,col:{None:'#2e7d32',Low:'#1a7fc4',Medium:'#e6a117',High:'#c0392b'}[haz],why,n,impact:why.length&&!im}}
+ const ms=parseInt(String(v['Meter Size']||'').replace(/\D/g,''))||0,big=ms>=32,small=ms>0&&ms<32;
+ let hz=Math.max(HR[n.band],n.floor?3:0,ih);if(big&&hz<1)hz=1;const haz=HN[hz],risk=haz!='None';
+ const prot={None:small?'No separate device needed – meter has a built-in dual check':'No backflow prevention required',Low:big?'Separate non-testable backflow device required (meter 32mm or larger)':small?'Low hazard – the meter\'s built-in dual check is enough':'Low hazard protection (non-testable device)',Medium:'DCVA at boundary (testable double check valve)',High:'RPZ or air gap at boundary'}[haz];
+ const mnote=big?'Meter '+ms+'mm: Sydney Water Water Meters Policy requires a separate backflow prevention device on meters 32mm or larger (smaller meters have one built in).'+(hz>1?' Hazard rating decides the type.':''):''
+ return{mnote,risk,haz,prot,col:{None:'#2e7d32',Low:'#1a7fc4',Medium:'#e6a117',High:'#c0392b'}[haz],why,n,impact:why.length&&!im}}
 const aHazCell=v=>{const r=assessResult(v);return `<span style="font-weight:600;color:${r.col}">${esc(r.haz)}</span>`};
 function aResUI(){const el=$('#aRes');if(!el)return;const v={};AH.forEach(k=>v[k]=aGet(k));const r=assessResult(v);
  const fire=/fire/i.test(v['What is Present']||'')?'<div style="font-size:13px;color:#667;margin-top:6px">🔥 Fire service: needs a testable double check detector assembly (DCDA) on each fire connection</div>':'';
  const valve=tf(v['BackflowValve Present'])?(tf(v.Testable)?'Backflow valve already fitted – testable':'Backflow valve already fitted – not testable'):'No backflow valve fitted yet';
  el.innerHTML=`<div style="border-left:6px solid ${r.col};padding:10px 14px;background:#f7f9fb;border-radius:6px"><div style="font-size:13px;color:#667">${esc(v['Water Supply Authority']||'Water authority')} · Cross-connection risk: <b>${r.risk?'Yes':'No'}</b>${r.why.length?' ('+esc(r.why.slice(0,6).join(', '))+(r.why.length>6?'…':'')+')':''}</div>
- <div style="margin-top:4px">Hazard rating: <b style="color:${r.col}">${esc(r.haz)}</b></div><div style="font-size:19px;font-weight:700;margin-top:4px;color:${r.col}">${esc(r.prot)}</div><div style="font-size:13px;color:#667;margin-top:6px">${valve}</div>${fire}
+ <div style="margin-top:4px">Hazard rating: <b style="color:${r.col}">${esc(r.haz)}</b></div><div style="font-size:19px;font-weight:700;margin-top:4px;color:${r.col}">${esc(r.prot)}</div><div style="font-size:13px;color:#667;margin-top:6px">${valve}</div>${r.mnote?`<div style="font-size:13px;color:#667;margin-top:6px">📏 ${esc(r.mnote)}</div>`:''}${fire}
  <div style="font-size:13px;color:#667;margin-top:8px;border-top:1px solid #dde;padding-top:6px">NCC B5V1 score <b>${r.n.total}</b> (${r.n.band}): building ${r.n.t.a} + on-site services ${r.n.t.b} + water use ${r.n.t.c} + cross-connection ${r.n.t.d} + extent ${r.n.t.e}${r.n.floor?'<br>Cooling tower / medical equipment is High by NCC Spec 41':''}${r.impact?'<br>Impact not picked – unknown hazard is treated as High':''}</div></div>`}
 $('#aGrid').addEventListener('click',()=>setTimeout(()=>{const v={};AH.forEach(k=>v[k]=aGet(k));if(document.activeElement&&!document.activeElement.matches('[data-f=Score],[data-step]'))aSet('Score',nccScore(v).total);aResUI()},0));$('#aGrid').addEventListener('input',e=>{if(!e.target.matches('[data-f=Score]')){const v={};AH.forEach(k=>v[k]=aGet(k));aSet('Score',nccScore(v).total)}setTimeout(aResUI,0)});
 $('#aq').oninput=drawA;$('#aNew').onclick=()=>openA({row:0,v:{}});$('#aRef').onclick=()=>loadAssess().then(()=>say('')).catch(e=>say(e.message));
@@ -559,7 +549,7 @@ function aReport(){const v={};AH.forEach(k=>v[k]=aGet(k));const r=assessResult(v
  <table class="t"><tr><th>Date</th><td>${e(v.Date)}</td><th>Property #</th><td>${e(v['Property No.'])}</td></tr>
  <tr><th>Address</th><td colspan=3>${e(v['Property Address'])}</td></tr>
  <tr><th>Property use</th><td>${e(v.PropertyUse)}</td><th>Status</th><td>${e(v['Property Status'])}</td></tr>
- <tr><th>Water authority</th><td>${e(v['Water Supply Authority'])}</td><th>Meter</th><td>${e((v['Meter No.']||'NA').toUpperCase())}</td></tr>
+ <tr><th>Water authority</th><td>${e(v['Water Supply Authority'])}</td><th>Meter</th><td>${e((v['Meter No.']||'NA').toUpperCase())}${v['Meter Size']?' ('+e(String(v['Meter Size']).replace(/\D/g,''))+'mm)':''}</td></tr>
  <tr><th>Assessor</th><td>${e(v['Assesor Name'])}</td><th>Licence</th><td>${e(v['License No'])}</td></tr></table>
  <table class="t"><tr><th>Water supply</th><td>${e(v['Type of Water Supply'])}</td><th>Multiple meters</th><td>${yn(v['Multiple Meters'])}</td></tr>
  <tr><th>Interconnection</th><td>${yn(v.Interconnection)}</td><th>Submerged inlets</th><td>${yn(v.Submerged)}</td></tr>
@@ -572,7 +562,7 @@ function aReport(){const v={};AH.forEach(k=>v[k]=aGet(k));const r=assessResult(v
  <tr><th>Drinking water use</th><td>${n.t.c}</td><th>Cross-connection type</th><td>${n.t.d}</td></tr>
  <tr><th>Extent of contamination</th><td>${n.t.e}</td><th>NCC B5V1 total score</th><td><b>${n.total}</b> (${n.band})</td></tr></table>
  <div class="rs ${sev}" style="${sev?'':'color:#e6a117;border-color:#e6a117'}">Hazard rating: ${e(r.haz)}<div style="font-size:15px;font-weight:600;margin-top:3px">${e(r.prot)}</div></div>
- <div style="font-size:12px;color:#444">${n.floor?'Cooling tower / medical equipment is rated High under NCC Specification 41.<br>':''}${r.impact?'Impact not recorded – an unknown hazard is treated as High.<br>':''}${fire.replace(/^<br>/,'')}</div>
+ <div style="font-size:12px;color:#444">${n.floor?'Cooling tower / medical equipment is rated High under NCC Specification 41.<br>':''}${r.impact?'Impact not recorded – an unknown hazard is treated as High.<br>':''}${r.mnote?e(r.mnote)+'<br>':''}${fire.replace(/^<br>/,'')}</div>
  <br><div style="font-size:12.5px">I certify that this assessment was carried out with reference to AS/NZS 3500.1:2021, AS/NZS 2845.3:2020 and NCC 2022 Volume Three Part B5.</div><br>Colin Bell<br>
  <img src="signature.png" class="sig" onerror="this.style.display='none'"></div>`;
  show('report')}
@@ -616,8 +606,8 @@ $('#bSave').onclick=save;$('#bDel').onclick=delT;$('#bCopy').onclick=()=>open(cu
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{show(b.dataset.t);if(b.dataset.t=='due')drawDue();if(b.dataset.t=='mapPg'&&initMap()){drawMap();geocodeAll()}if(b.dataset.t=='gaugePg')openGauge();if(b.dataset.t=='clients'&&tok&&!cl.length)loadClients().catch(e=>say(e.message))});$('#dueWin').onchange=$('#dueOld').onchange=drawDue;
 $('#dueRows').onclick=e=>{if(e.target.closest('a'))return;const hb=e.target.closest('[data-hist]');if(hb){openHist(recs.find(r=>r.row==hb.dataset.hist).v,'due');return}const rt=e.target.closest('[data-retest]');if(rt){open(recs.find(r=>r.row==rt.dataset.retest),true);return}const tr=e.target.closest('tr');if(tr)open(recs.find(r=>r.row==tr.dataset.r))};
 $('#gSave').onclick=saveGauge;$('#gD').onchange=gNote;$('#mapRetry').onclick=()=>{for(const a in geo)if(geo[a]===0)delete geo[a];localStorage.setItem('bf_geo',JSON.stringify(geo));geocodeAll()};
-buildC();$('#cq').oninput=drawCl;$('#cSort').onchange=$('#cIn').onchange=drawCl;$('#cNew').onclick=()=>openC();$('#cRef').onclick=()=>loadClients().catch(e=>say(e.message));$('#cBack').onclick=()=>show('clients');$('#cSave').onclick=saveC;$('#cDel').onclick=delC;
-$('#cRows').onclick=e=>{if(e.target.closest('a'))return;const t=e.target.closest('[data-test]');if(t){const c=cl.find(r=>r.row==t.dataset.test).v;open({row:0,v:{CustomerID:c.CustomerID,Customer:c.Name,'Business Name':c.Type&&c.Type!='Residential'?c.Name:'N/a','Contact Person':cWho(c)||c.Name,Phone:cPh(c),email:okEm(c.Email),Address:cAddr(c)}});return}const tr=e.target.closest('tr');if(tr)openC(cl.find(r=>r.row==tr.dataset.c))};
+buildC();$('#cq').oninput=drawCl;$('#cNew').onclick=()=>openC();$('#cRef').onclick=()=>loadClients().catch(e=>say(e.message));$('#cBack').onclick=()=>show('clients');$('#cSave').onclick=saveC;$('#cDel').onclick=delC;
+$('#cRows').onclick=e=>{if(e.target.closest('a'))return;const t=e.target.closest('[data-test]');if(t){const c=cl.find(r=>r.row==t.dataset.test).v;open({row:0,v:{Customer:c['Company Name'],'Business Name':c['Company Name'],'Contact Person':c.Name,Phone:okPh(c.Phone),email:okEm(c.Email),Address:c.Address}});return}const tr=e.target.closest('tr');if(tr)openC(cl.find(r=>r.row==tr.dataset.c))};
 $('#bHist').onclick=()=>openHist({Address:getF('Address'),'Serial #':getF('Serial #'),'Device Use':getF('Device Use')},'form');$('#hBack').onclick=()=>show(histFrom);
 $('#hist').onclick=e=>{const tr=e.target.closest('tr[data-hr]');if(tr)open(recs.find(r=>r.row==tr.dataset.hr))};
 $('#bSW').onclick=()=>openSW();$('#swBack').onclick=()=>show('form');
