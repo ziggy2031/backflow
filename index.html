@@ -63,7 +63,7 @@ input,select,textarea,button{font-size:16px;padding:10px}#form .bar{top:0}#mapbo
 @page{size:A4;margin:0}
 @media print{header,.bar,.tabs,#tabs,#list,#form,#due,#clients,#cform,#mapPg,#gaugePg,#histPg,#swPg,#fillPg,#aPg,#aForm,#toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}#rep{padding:14mm}}
 </style></head><body>
-<header><span class="chip"><img src="logo.png" alt=""></span><div class="brand"><h1>Colin Bell Plumbing</h1><small>Backflow Testing · v2.7</small></div><span id="msg"></span><button id="bPend" hidden></button><button id="bSet">Settings</button><button id="bIn" class="p">Sign in</button><span class="chip sw"><img src="sydneywater.svg" alt=""></span></header>
+<header><span class="chip"><img src="logo.png" alt=""></span><div class="brand"><h1>Colin Bell Plumbing</h1><small>Backflow Testing · v2.8</small></div><span id="msg"></span><button id="bPend" hidden></button><button id="bSet">Settings</button><button id="bIn" class="p">Sign in</button><span class="chip sw"><img src="sydneywater.svg" alt=""></span></header>
 <main>
 <nav class="tabs" id="tabs"><button data-t="list" class="on">📋 Tests</button><button data-t="due">⏰ Due for retest <span id="dueN" class="badge"></span></button><button data-t="clients">👥 Clients</button><button data-t="mapPg">🗺 Map</button><button data-t="gaugePg">🧪 Gauge</button><button data-t="aPg">🏠 Assessment</button></nav>
 <section id="list"><div class="stats" id="stats"></div><div class="bar"><input id="q" placeholder="Search address, customer, serial…"><button id="bNew" class="p">+ New test</button><button id="bRef">Refresh</button></div>
@@ -152,9 +152,10 @@ async function loadCache(e){try{const c=JSON.parse(localStorage.getItem('bf_cach
  try{arecs=JSON.parse(localStorage.getItem('bf_acache')||'[]')}catch(x){arecs=[]}
  const brands=[...new Set(recs.map(r=>r.v.Brand).filter(Boolean))].sort();$('#dl-b').innerHTML=brands.map(b=>`<option>${esc(b)}`).join('');
  await overlay();draw();drawA();say((e&&!isNet(e)?'Not signed in':'Offline')+' – saved copy from '+new Date(c.t).toLocaleString('en-AU',{dateStyle:'short',timeStyle:'short'}));return true}catch(x){return false}}
-let syncing=false,again=false;
+let syncing=false,again=false,syncWhy='';
+function pendMsg(){if(!syncWhy||syncWhy=='offline')toast('📱 Saved on phone – will sync when you have signal');else alert('Saved on your phone but NOT sent to Google yet:\n'+syncWhy+'\n\nTap Sign in (top right), then tap the orange "to sync" button.')}
 async function sync(){if(syncing){again=true;return}syncing=true;let done=0,why='';
- try{const Q=(await qAll()).sort((a,b)=>a.id-b.id);if(!Q.length||!navigator.onLine)return;say('Syncing…');
+ try{const Q=(await qAll()).sort((a,b)=>a.id-b.id);if(!Q.length)return;if(!navigator.onLine){syncWhy='offline';return}say('Syncing…');
   for(const it of Q){
    try{await ensureTok();if(!tok){why='Not signed in';break}
     if(it.img){const n=it.imgName||`${fd(new Date()).replace(/\//g,'')}.Image.${Date.now()}.jpg`,b='bfb'+Date.now();
@@ -170,7 +171,7 @@ async function sync(){if(syncing){again=true;return}syncing=true;let done=0,why=
     await qDel(it.id);done++
    }catch(e){if(isNet(e)){why='offline';break}if(/Session expired|Not signed in/.test(e.message)){why=e.message;break}it.err=e.message;await qPut(it)}}
  }finally{syncing=false}
- await pendUI();
+ await pendUI();syncWhy=why;
  if(done){toast('Synced ✔ '+done+' test'+(done>1?'s':''));await load()}
  else if(why)say(why=='offline'?'Offline – will sync when you have signal':why);
  if(again){again=false;return sync()}}
@@ -259,7 +260,7 @@ async function save(){say('Saving…');try{const v={};H.forEach(k=>v[k]=k=='Imag
  clearImg();draw();await pendUI();show('list');say('');
  await sync();
  const left=(await qAll()).find(x=>x.id==it.id);
- if(!left)toast('Saved ✔');else if(left.err)alert('Saved on your phone, but Google said no:\n'+left.err);else toast('📱 Saved on phone – will sync when you have signal')}catch(e){say('');alert('Save failed: '+e.message)}}
+ if(!left)toast('Saved ✔');else if(left.err)alert('Saved on your phone, but Google said no:\n'+left.err);else pendMsg()}catch(e){say('');alert('Save failed: '+e.message)}}
 async function delT(){if(!cur.row)return;
  if(cur.row<0){if(!confirm('Discard this test that has not synced yet?'))return;await qDel(-cur.row);recs=recs.filter(r=>r.row!=cur.row);draw();await pendUI();toast('Discarded');show('list');return}const v=cur.v||{};const d=[v.Date,v.Address,v['Serial #']].filter(Boolean).join(' · ');
  if(!confirm('Delete this test?\n\n'+d+'\n\nThis removes the row from your Google Sheet and cannot be undone.'))return;
@@ -490,7 +491,7 @@ async function saveA(){say('Saving…');try{const v={};AH.forEach(k=>v[k]=k=='Me
  const nr=acur.row>0?acur.row:-it.id,rec={row:nr,v,pending:1},i=arecs.findIndex(r=>r.row==nr);i<0?arecs.push(rec):arecs[i]=rec;acur=rec;
  drawA();await pendUI();show('aPg');say('');await sync();
  const left=(await qAll()).find(x=>x.id==it.id);
- if(!left)toast('Saved ✔');else if(left.err)alert('Saved on your phone, but Google said no:\n'+left.err);else toast('📱 Saved on phone – will sync when you have signal')}catch(e){say('');alert('Save failed: '+e.message)}}
+ if(!left)toast('Saved ✔');else if(left.err)alert('Saved on your phone, but Google said no:\n'+left.err);else pendMsg()}catch(e){say('');alert('Save failed: '+e.message)}}
 async function delA(){if(!acur.row)return;
  if(acur.row<0){if(!confirm('Discard this assessment that has not synced yet?'))return;await qDel(-acur.row);arecs=arecs.filter(r=>r.row!=acur.row);drawA();await pendUI();toast('Discarded');show('aPg');return}
  const v=acur.v,d=[v.Date,v['Property Address']].filter(Boolean).join(' · ');
